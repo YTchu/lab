@@ -114,6 +114,33 @@ a{color:var(--ink)}
 .card-weather dd span{font-size:14px;font-weight:400;white-space:nowrap}
 .card-weather-coverage{color:#57675b;margin:8px 0 0;font-size:14px}
 @media(max-width:480px){.stage.compare{gap:6px}.card-weather{padding:8px}.card-weather dl{gap:8px 6px}.card-weather dd{font-size:16px}}
+/* v10.3.13 RWD：元件展示改橫向滑動、避免版面撐寬 */
+.layout>*{min-width:0}
+.legend-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.legend-card{min-width:0}
+.icon-strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 0 6px;scrollbar-width:thin;scrollbar-color:var(--sage) transparent;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.icon-strip svg{flex:none;scroll-snap-align:start}
+.icon-strip:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.swipe-hint{display:none;font-weight:400;font-size:12px;color:var(--sage);margin-left:auto}
+@media (hover:none),(max-width:900px){.swipe-hint{display:inline}}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  button,select,.panel input[type=number]{min-height:40px}
+  .panel select,.panel input,.weather-panel input:not([type=checkbox]){font-size:16px}
+  .transport input[type=range]{min-width:0}
+  .mono{min-width:0}
+}
+@media (max-width:480px){
+  nav{display:flex;overflow-x:auto;white-space:nowrap;max-width:68vw;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav a{margin-left:12px;padding:6px 0;flex:none}
+  .brand{font-size:14px;white-space:nowrap}
+  .hero{padding:28px 0 8px}
+  .lead{font-size:15px}
+  .section{padding:20px 0}
+  .panel{padding:4px 12px 12px}
+}
+@media (max-width:360px){.stage.compare{grid-template-columns:1fr}}
 html.eco #stage [filter*="halo"],html.eco #stage [filter*="soft"],html.eco #stage [filter*="pt-blur"]{filter:none}
 </style>
 </head>
@@ -3480,7 +3507,7 @@ function renderLegend() {
   ];
   const sc0 = state.scenes.get(state.cityId), A = sc0?.affinity;
   const affCard = A ? `<div class="legend-card affinity"><h3>氣候親和度（${esc(sc0.city.nameZh)}）</h3><p><strong>只決定造型選擇，不改變數量。</strong>群組權重由年度及聖誕季四項氣候的設計原型計算；缺少已驗證長期氣候與植被分布，僅為氣候適配示意：${['A', 'B', 'C', 'D'].map(g => `${g} ${A.weights[g].toFixed(2)}`).join('、')}，跨氣候 E ${A.weights.E}。</p>${['foliage', 'fruit', 'flower'].map(cat => { const d = A.categories[cat]; return `<p>${LAYER_ZH[cat]}：${d.list.filter(e => e.p >= 0.005).sort((a, b) => b.p - a.p).map(e => `<span class="aff-item">${icon(e.id, cat, null).replace('width="56" height="56"', 'width="30" height="30"')}${lbl(e.id)} ${Math.round(e.p * 100)}%</span>`).join(' ')}${d.source !== 'climate' ? `（${d.source === 'fallback-cross-climate' ? '無符合氣候的元件，改用跨氣候元件' : '改用該類全部元件'}）` : ''}</p>`; }).join('')}<p class="muted">權重為設計預設值（data/climate-affinity.json、data/location-affinity.json），未經植物分布資料驗證，不是科學數據。</p></div>` : '';
-  $('#legend-body').innerHTML = affCard + cards.map(([k, ic, txt]) => `<div class="legend-card"><h3>${ic}${LAYER_ZH[k]}</h3><p>${txt}${stops(k)}</p></div>`).join('')
+  $('#legend-body').innerHTML = affCard + cards.map(([k, ic, txt]) => `<div class="legend-card">${(ic.match(/<svg/g)||[]).length>1?`<div class="icon-strip" role="group" tabindex="0" aria-label="${LAYER_ZH[k]}元件展示，可左右滑動">${ic}</div><h3>${LAYER_ZH[k]}<small class="swipe-hint">← 左右滑動 →</small></h3>`:`<h3>${ic}${LAYER_ZH[k]}</h3>`}<p>${txt}${stops(k)}</p></div>`).join('')
     + `<div class="legend-card"><h3>正規化與量化</h3><p><code>N(v;a,b) = clamp((v−a)/(b−a),0,1)</code>，所有地點共用同一尺度，不各城市單獨正規化。數量以 <code>Math.round</code>（.5 進位）量化。超出尺度者標示「截斷」；零值與缺值不同。角度 <code>θ = −π/2 + 2πu</code>，由正上方順時針。音樂內環與月份同角度排列只是排版，不代表因果關係。</p></div>`;
 }
 function renderTable() {
