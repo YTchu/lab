@@ -3300,7 +3300,8 @@ const { musicLightStyle, LIGHT_LABELS } = __m["mapping/light-style.js"];
 const { windSvg, windVector, applyWindDOM } = __m["mapping/wind.js"];
 const { atmosphereFor, CURRENT_API } = __m["data/current-weather.js"];
 const { buildScene, cityBank, fileName } = __m["core.js"];
-const { renderWreath, LAYERS, musicFrame } = __m["render/wreath.js"];
+const { renderWreath, LAYERS, musicFrame, heroAttrs } = __m["render/wreath.js"];
+window.__wreathHeroAttrs = heroAttrs;
 const { Animator } = __m["render/animation.js"];
 const { Player, renderOffline } = __m["audio/player.js"];
 const { validateClimate, validateMusic, validateConfig, validateAffinity } = __m["data/validate.js"];
@@ -3553,7 +3554,7 @@ async function exportMp4() {
   if (mp4Abort) { mp4Abort.abort(); return; }
   let V, makeFrameRenderer, makeWindFrameRenderer;
   try { V = await import('./video/video.js'); ({ makeFrameRenderer, makeWindFrameRenderer } = await import('./export/video-frames.js')); }
-  catch { out.textContent = 'MP4 匯出需要以 npm start 的本機伺服器開啟（離線單檔版無法載入影片編碼模組）。'; return; }
+  catch (e) { out.textContent = 'MP4 匯出無法載入影片編碼模組（' + e.message + '）。請確認 video/、export/ 資料夾與 index.html 一起部署，且以 http(s) 開啟，不能直接用 file:// 開啟。'; return; }
   const fps = +($('#mp4-fps')?.value || 30), { width, height } = V.videoSize(9 / 16, '1080p');
   if(!state.scenes.has(state.cityId)){out.textContent='請先取得氣象資料';return;}
   const name = fileName({ period:periodOf(),cityId: state.cityId, trackId: state.music.id, config: state.config, ext: 'mp4', video: true, suffix: `_${width}x${height}_${fps}fps` });
